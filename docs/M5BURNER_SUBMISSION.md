@@ -145,8 +145,8 @@ https://github.com/yourname/MidMod-StickCPlus2
 
 ## 上传前检查清单
 
-- [ ] 固件二进制：`release/merged-midmod-plus2-8mb.bin`（整片 8MB 镜像，从 0x0 烧录）
-- [ ] 或分区镜像：`release/firmware.bin`（0x10000）+ `release/littlefs.bin`（0x410000）
+- [ ] 固件二进制：从 `MidMod-Flash-Station.exe` 内置的 `tools/firmware/` 提取，或用 PlatformIO 编译后从 `.pio/build/stickcplus2/` 取 `firmware.bin` + `bootloader.bin` + `partitions.bin`，并用 `-t buildfs` 生成 `littlefs.bin`
+- [ ] 需要整片镜像时用 esptool `merge_bin` 合并四个分区（命令见 README）
 - [ ] 确认设备型号选的是 **M5StickC PLUS2**，不是 StickC-Plus 或 Cardputer
-- [ ] 封面图已准备
-- [ ] 项目链接有仓库则填，没有就留空
+- [ ] 封面图：`docs/MidMod-Plus2-cover.png`
+- [ ] 项目链接填本仓库地址：`https://github.com/sipjjeo/midmod-stickcplus2`

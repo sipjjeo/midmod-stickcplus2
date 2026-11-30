@@ -61,20 +61,20 @@ MIDI 核心（MidiEngine、Gs2SamProcessor、MidiSmfBridge、SmfPlayback）原�
 
 ## 构建与烧录
 
+### 方式一：用 Flash Station（推荐，无需 PlatformIO）
+
+双击项目根目录的 `MidMod-Flash-Station.exe`（v2.0 刷机工作站，Windows）。它内置了最新固件和两个音色 CSV，可以一键完成"固件 + 曲目 + 音色映射"的完整刷机，也支持只刷固件或只刷文件。详见 `docs/FLASH_STATION.md`。
+
+> 仓库里不包含预编译的 `.bin` 文件（避免重复二进制占空间），exe 里已打包固件包；源码可用下面的方式重建。
+
+### 方式二：用 PlatformIO 从源码构建
+
 需要 PlatformIO Core（本机命令为 `python -m platformio`）。
 
 ```bat
-:: 只编译
-BUILD.bat
-
-:: 编译 + 烧录固件（串口）
-FLASH.bat COM3
-
-:: 仅上传 data/ 内的 .mid / .csv 到 LittleFS
-FLASH_FS.bat COM3
-
-:: 一次性刷 8MB 整片镜像（bootloader + 分区表 + 固件 + LittleFS）
-FLASH_MERGED.bat COM3
+BUILD.bat                 REM 只编译
+FLASH.bat COM3            REM 编译 + 烧录固件
+FLASH_FS.bat COM3         REM 上传 data/ 内的 .mid / .csv 到 LittleFS
 ```
 
 等价命令：
@@ -85,15 +85,25 @@ python -m platformio run -d . -e stickcplus2 -t upload --upload-port COM3
 python -m platformio run -d . -e stickcplus2 -t uploadfs --upload-port COM3
 ```
 
-> `platformio.ini` 里设置了 `board_build.filesystem = littlefs`，生成的镜像是 `littlefs.bin`（不是 SPIFFS）；整片合并镜像已包含它。
+编译产物在 `.pio/build/stickcplus2/`：
 
-**图形工具**：双击项目根目录的 `MidMod-Flash-Station.exe`（v2.0 刷机工作站）。它内置了最新固件和两个音色 CSV，可以一键完成"固件 + 曲目 + 音色映射"的完整刷机，也支持只刷固件或只刷文件。以后升级固件只需替换 `tools/firmware/` 目录，不用重打包工具。详见 `docs/FLASH_STATION.md`。
+- `firmware.bin` → app 分区 0x10000
+- `bootloader.bin` → 0x1000
+- `partitions.bin` → 0x8000
+- `littlefs.bin`（`-t buildfs` 生成）→ 0x410000
 
-`release/merged-midmod-plus2-8mb.bin` 是预制整片镜像，可用 esptool 从 0x0 一次写入：
+需要整片镜像时用 esptool 合并：
 
 ```bash
-python <esptool.py> --chip esp32 write_flash --flash_mode dio --flash_size 8MB 0x0 release/merged-midmod-plus2-8mb.bin
+python <esptool.py> --chip esp32 merge_bin --fill-flash-size 8MB --flash_mode dio --flash_size 8MB \
+  -o merged.bin 0x1000 bootloader.bin 0x8000 partitions.bin 0x10000 firmware.bin 0x410000 littlefs.bin
 ```
+
+> `platformio.ini` 里设置了 `board_build.filesystem = littlefs`，生成的镜像是 `littlefs.bin`（不是 SPIFFS）。
+
+### 升级 Flash Station 内置固件
+
+把新编译的三个 bin 放进 `tools/firmware/`，更新 `manifest.json` 的版本号即可；也可把 `firmware/` 文件夹放到 exe 同目录来覆盖内置包，无需重打包工具。详见 `docs/FLASH_STATION.md`。
 
 ## 分区与限制
 
@@ -144,7 +154,9 @@ lib/Gs2SamProcessor/*     GS → SAM2695 转换
 lib/MidiPlaybackApi/*     UI 控制边界
 lib/MidiSmfBridge/*       跨轨 SysEx 重组
 data/*                    预置 sc55mk2.csv / sc88pro.csv / 测试 MIDI
-release/*                 可烧录产物（含整片 8MB 镜像）
+tools/flash_tool.py       Flash Station v2.0 源码
+tools/firmware/           固件包清单（manifest.json + 音色 CSV，bin 不入库）
+MidMod-Flash-Station.exe  可刷机的单文件工具（内置固件）
 ```
 
 ## 许可证
