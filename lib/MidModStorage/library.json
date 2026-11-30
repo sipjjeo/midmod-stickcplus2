@@ -1,0 +1,10 @@
+{
+  "name": "MidModStorage",
+  "version": "1.0.0",
+  "description": "LittleFS-backed storage adapter exposing the small SdFat-like file API used by MD_MIDIFile and MidMod's SMF layer.",
+  "build": {
+    "srcDir": "src"
+  },
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "MD_MIDIFile",
+  "version": "2.6.0",
+  "description": "Local copy of MajicDesigns MD_MIDIFile, retargeted from SdFat to MidModStorage (LittleFS).",
+  "build": {
+    "srcDir": "."
+  },
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}

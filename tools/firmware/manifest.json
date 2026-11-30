@@ -1,0 +1,22 @@
+{
+  "name": "MidMod for M5StickC PLUS2",
+  "version": "0.2.0-plus2",
+  "build_date": "2026-11-30",
+  "device": "M5StickC PLUS2 (ESP32-PICO-V3-02, 8MB flash)",
+  "partition_offsets": {
+    "bootloader": "0x1000",
+    "partitions": "0x8000",
+    "app": "0x10000",
+    "littlefs": "0x410000"
+  },
+  "files": {
+    "bootloader": "bootloader.bin",
+    "partitions": "partitions.bin",
+    "app": "firmware.bin"
+  },
+  "embedded_profiles": [
+    "sc55mk2.csv",
+    "sc88pro.csv"
+  ],
+  "notes": "PSRAM enabled; volume menu immediate response with hold-to-repeat; GS->SAM2695 tone mapping."
+}

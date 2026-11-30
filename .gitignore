@@ -1,0 +1,23 @@
+# Build caches
+.pio/
+.pioenvs/
+tools/build/
+tools/dist/
+tools/*.spec
+
+# Local scratch / captured logs / screenshots
+.tmpflash/
+
+# Runtime backup folders created by Flash Station
+backup_*/
+littlefs_custom.bin
+littlefs_custom.backup.bin
+littlefs_dump.bin
+
+# Superseded firmware snapshots kept locally during debugging
+release/*-before-*.bin
+release/*.backup.bin
+
+# Python
+*.pyc
+__pycache__/
