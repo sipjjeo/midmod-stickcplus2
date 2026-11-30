@@ -102,13 +102,21 @@ GPL-3.0。基于 Layer812 的 smfPC 扩展而来，第三方库遵循各自许�
 
 ## 6. 项目链接
 
-本项目目前没有公开仓库地址，此项可留空。
+```
+https://github.com/sipjjeo/midmod-stickcplus2
+```
 
-如有仓库，填 GitHub 地址即可，例如：
+仓库已公开，源码、文档、刷机工具源码都在里面。固件与刷机工具的**可直接下载版本**在 Releases：
 
 ```
-https://github.com/yourname/MidMod-StickCPlus2
+https://github.com/sipjjeo/midmod-stickcplus2/releases/tag/v0.2.0-plus2
 ```
+
+> M5Burner 若要求填写固件的直链（下载 URL），用 Release 里的整片镜像：
+> `https://github.com/sipjjeo/midmod-stickcplus2/releases/download/v0.2.0-plus2/midmod-plus2-merged-8mb.bin`
+>
+> 刷机工具直链：
+> `https://github.com/sipjjeo/midmod-stickcplus2/releases/download/v0.2.0-plus2/MidMod-Flash-Station.exe`
 
 ---
 
@@ -119,14 +127,15 @@ https://github.com/yourname/MidMod-StickCPlus2
 ```markdown
 ### v0.2.0-plus2
 
-首个公开发布版本，针对 M5StickC PLUS2 的完整适配：
+首个公开发布版本，针对 M5StickC PLUS2 的完整适配（已在真机烧录验证）：
 
 - 新增 Plus2 移植：240×135 横屏 UI、A/B/电源三键完整手势映射（单击/双击/长按/A+B 组合）
 - 改用内置 LittleFS 存储 `.mid` 与 `.csv`，无需 microSD 卡
 - 内置 SC-55mkII 音色映射，支持加载自定义 CSV profile（最多 16 个）
-- 新增 PSRAM 支持：UI 画布与 512 项文件列表放入外部 RAM
-- 优化音量调节：松开即响应，支持按住连续调节
-- 配套发布 Windows 图形工具 v2.0：内置固件 + 自动嵌入音色 CSV + 一键完整刷机 + 固件包热替换
+- PSRAM 支持（已实测 `found=1`）：UI 画布与 512 项文件列表放入外部 RAM
+- 音量调节优化：松开即响应，按住自动连调，进入/退出无误触
+- 配套发布 Windows 图形工具 Flash Station v2.0：内置固件 + 自动嵌入两个音色 CSV + 一键完整刷机 + 固件包热替换 + 分区备份
+- GitHub Release 提供整片镜像、分区固件、LittleFS 镜像与刷机工具的可直接下载版本
 ```
 
 ---
