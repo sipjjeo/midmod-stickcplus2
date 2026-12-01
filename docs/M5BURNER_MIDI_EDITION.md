@@ -18,6 +18,17 @@
 https://github.com/sipjjeo/midmod-stickcplus2
 ```
 
+配套的 GitHub Release（含全部可直接下载的固件与工具）：
+
+```
+https://github.com/sipjjeo/midmod-stickcplus2/releases/tag/v0.2.0-plus2-midi
+```
+
+整片镜像直链：
+```
+https://github.com/sipjjeo/midmod-stickcplus2/releases/download/v0.2.0-plus2-midi/MidMod-Plus2-v0.2.0-midi-8MB.bin
+```
+
 ---
 
 ## 3. 版本说明 *
