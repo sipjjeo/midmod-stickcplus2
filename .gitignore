@@ -21,3 +21,6 @@ release/*.backup.bin
 # Python
 *.pyc
 __pycache__/
+
+# Locally merged custom MIDI-edition image (built on demand, not in repo)
+MidMod-Plus2-v0.2.0-midi-8MB.bin
