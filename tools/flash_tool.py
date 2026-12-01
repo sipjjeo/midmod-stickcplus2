@@ -264,11 +264,17 @@ class App(tk.Tk):
         ttk.Button(r1, text="2. Flash files only", command=self.flash_files, width=20).pack(side="left", padx=6)
         ttk.Button(r1, text="Flash firmware only", command=self.flash_firmware, width=22).pack(side="left", padx=6)
         r2 = ttk.Frame(af)
-        r2.pack(fill="x")
-        self.full_btn = ttk.Button(r2, text=">> FULL FLASH: firmware + files + auto CSV <<",
+        r2.pack(fill="x", pady=(0, 4))
+        ttk.Button(r2, text="Build full 8MB image...", command=self.build_full_image,
+                   width=22).pack(side="left")
+        ttk.Label(r2, text="<- 整合固件+文件，生成 M5Burner 可用整片镜像",
+                  foreground="#555").pack(side="left", padx=8)
+        r3 = ttk.Frame(af)
+        r3.pack(fill="x")
+        self.full_btn = ttk.Button(r3, text=">> FULL FLASH: firmware + files + auto CSV <<",
                                    command=self.full_flash)
         self.full_btn.pack(side="left", fill="x", expand=True)
-        ttk.Button(r2, text="Read back...", command=self.read_back, width=14).pack(side="left", padx=6)
+        ttk.Button(r3, text="Read back...", command=self.read_back, width=14).pack(side="left", padx=6)
 
         lff = ttk.LabelFrame(self, text=" Log ", padding=(6, 4))
         lff.pack(fill="both", expand=True, padx=12, pady=(6, 10))
@@ -504,6 +510,49 @@ class App(tk.Tk):
         if rc != 0:
             raise RuntimeError("esptool failed with exit code %d" % rc)
 
+    def _merge_full_image(self, fw, littlefs_bin, out_path, log):
+        """Merge bootloader + partitions + app + LittleFS into one 8MB image.
+
+        This is the file M5Burner expects: flashed from offset 0x0 in one go.
+        """
+        esp = find_esptool()
+        if not esp:
+            raise RuntimeError("esptool.py not found. Install PlatformIO.")
+        cmd = python_exe() + [esp, "--chip", "esp32", "merge_bin",
+                              "--fill-flash-size", "8MB",
+                              "--flash_mode", "dio", "--flash_size", "8MB",
+                              "-o", str(out_path),
+                              hex(BOOTLOADER_OFFSET), fw["bootloader"],
+                              hex(PARTITIONS_OFFSET), fw["partitions"],
+                              hex(APP_OFFSET), fw["app"],
+                              hex(PARTITION_OFFSET), str(littlefs_bin)]
+        log("Merging full 8MB image:")
+        log("  bootloader @ 0x1000")
+        log("  partitions @ 0x8000")
+        log("  app        @ 0x10000")
+        log("  littlefs   @ 0x410000")
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.stdout:
+            log(proc.stdout.strip())
+        if proc.returncode != 0:
+            raise RuntimeError("merge_bin failed: %s" % proc.stderr.strip())
+        return str(out_path)
+
+    def _build_and_merge(self, out_path, log):
+        """Build the LittleFS image from the current file list, then merge it
+        with the firmware into a single 8MB image ready for M5Burner."""
+        fw = self._validate_fw()
+        lfs = Path(out_path).with_name(Path(out_path).stem + "_littlefs.bin")
+        self._build_image(lfs, log)
+        self._merge_full_image(fw, lfs, out_path, log)
+        try:
+            lfs.unlink()
+        except OSError:
+            pass
+        size = Path(out_path).stat().st_size
+        log("Full image ready: %s (%s bytes)" % (out_path, format(size, ",")))
+        return str(out_path)
+
     def _backup_all(self, port, tag, log):
         if not self.backup_var.get():
             return
@@ -528,6 +577,28 @@ class App(tk.Tk):
         if not self._set_busy("Building image..."):
             return
         self.worker = Worker(lambda log: self._build_image(out, log), self.q)
+        self.worker.start()
+
+    def build_full_image(self):
+        """Build a single 8MB image (firmware + LittleFS) for M5Burner."""
+        if not self._all_entries():
+            messagebox.showwarning("No files", "Add some files first.")
+            return
+        out = filedialog.asksaveasfilename(
+            title="Save full 8MB image (firmware + LittleFS)",
+            defaultextension=".bin",
+            initialfile="midmod-plus2-full-8mb.bin",
+            filetypes=[("Binary image", "*.bin")])
+        if not out:
+            return
+        try:
+            self._validate_fw()
+        except Exception as e:
+            messagebox.showerror("Firmware package", str(e))
+            return
+        if not self._set_busy("Building full 8MB image..."):
+            return
+        self.worker = Worker(lambda log: self._build_and_merge(out, log), self.q)
         self.worker.start()
 
     def flash_files(self):

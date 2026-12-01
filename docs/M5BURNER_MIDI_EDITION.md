@@ -68,15 +68,36 @@ https://github.com/sipjjeo/midmod-stickcplus2
 
 ## 4. 新版本固件包 *
 
-上传这个文件：
+上传这个文件（**已整合固件的整片镜像**）：
 
 ```
-E:\AI_PROD\MidMod-StickCPlus2\.tmpflash\release-assets\midmod-plus2-midi-merged-8mb.bin
+E:\AI_PROD\MidMod-StickCPlus2\MidMod-Plus2-v0.2.0-midi-8MB.bin
 ```
 
-（8MB 整片镜像，M5Burner 从 0x0 写入即可，无需手动选择分区）
+| 项目 | 值 |
+|---|---|
+| 大小 | 8,388,608 字节（整片 8MB） |
+| SHA256 | `d94b7a680d213675194631a34e0109a9d3a8eaf75dc9c5af9df3620d9162d5ae` |
+| 烧录方式 | M5Burner 直接选择本文件，从 0x0 一次性写入 |
 
-> 如果想顺手把这个定制镜像也发到 GitHub Release，告诉我一声，我可以上传并生成下载直链。
+镜像已包含全部四个分区，无需再单独刷固件或文件系统：
+
+| 分区 | 偏移 | 内容 |
+|---|---|---|
+| bootloader | 0x1000 | ESP32 引导程序 |
+| partitions | 0x8000 | 8MB 分区表 |
+| app | 0x10000 | MidMod v0.2.0-plus2 固件（含 PSRAM 支持） |
+| LittleFS | 0x410000 | 75 首游戏 MIDI + sc55mk2.csv + sc88pro.csv |
+
+### 自己重新生成这个镜像
+
+用 Flash Station v2.0 的 **Build full 8MB image...** 按钮即可一键生成（工具会把固件和你的文件列表整合成一个整片镜像）：
+
+1. 添加 MIDI 文件（或 Add folder 添加整个游戏目录）
+2. 点 **Build full 8MB image...**
+3. 保存为 `.bin` → 直接上传到 M5Burner
+
+> 这个按钮整合了 bootloader + partitions + app + 你选的文件，并自动把 `sc55mk2.csv` / `sc88pro.csv` 放进 LittleFS 根目录。
 
 ---
 
@@ -91,7 +112,7 @@ E:\AI_PROD\MidMod-StickCPlus2\.tmpflash\release-assets\midmod-plus2-midi-merged-
 - [ ] 版本号填 `0.2.0-plus2-midi`
 - [ ] 项目链接 `https://github.com/sipjjeo/midmod-stickcplus2`
 - [ ] 版本说明粘贴上方第 3 节的 Markdown
-- [ ] 固件包上传 `midmod-plus2-midi-merged-8mb.bin`（8,388,608 字节）
+- [ ] 固件包上传 `MidMod-Plus2-v0.2.0-midi-8MB.bin`（8,388,608 字节，**已整合固件的整片镜像**）
 - [ ] 设备型号选 **M5StickC PLUS2**
 - [ ] 封面图用 `docs/MidMod-Plus2-cover.png`（828KB）
 - [ ] 可见性按需选择
